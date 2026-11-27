@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calcverse — Free Online Calculators for Money, Health &amp; Maths</title>
+  <meta name="description" content="Fast, free and accurate online calculators: EMI, SIP, FD, GST, income tax, BMI, percentage, unit conversion and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    // Apply saved theme before paint to avoid a flash
+    try { const t = localStorage.getItem('cv-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <div class="grid-lines"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo" aria-label="Calcverse home">
+        <span class="logo-mark">
+          <svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="8" fill="url(#lg)"/><path d="M10 12h5M12.5 9.5v5M18 12h4M10 20.5l4 0M18 19h4M18 22h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="lg" x1="3" y1="3" x2="29" y2="29"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs></svg>
+        </span>
+        <span class="logo-text">Calc<b>verse</b></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#categories" data-cat="finance">Finance</a>
+        <a href="#categories" data-cat="tax">Tax</a>
+        <a href="#categories" data-cat="health">Health</a>
+        <a href="#categories" data-cat="maths">Maths</a>
+        <a href="#categories" data-cat="convert">Conversions</a>
+        <a href="#categories" data-cat="time">Date &amp; Time</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="openSearch" aria-label="Search calculators (Ctrl+K)">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#categories">Finance</a><a href="#categories">Tax</a><a href="#categories">Health</a>
+      <a href="#categories">Maths</a><a href="#categories">Conversions</a><a href="#categories">Date &amp; Time</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="pill reveal"><span class="dot"></span> 120+ free calculators · no sign-up</span>
+          <h1 class="reveal">
+            Calculate your
+            <span class="rotator" aria-live="polite"><span class="rot-word" id="rotWord">EMI</span></span>
+            in seconds.
+          </h1>
+          <p class="lead reveal">Accurate, beautifully simple calculators for loans, investments, tax and everyday maths — built for India, free forever.</p>
+
+          <div class="search reveal" id="heroSearch">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search “home loan EMI”, “GST”, “BMI”…" autocomplete="off" aria-label="Search calculators" />
+            <kbd>/</kbd>
+            <ul class="search-results" id="searchResults" role="listbox"></ul>
+          </div>
+
+          <div class="chips reveal">
+            <span class="chips-label">Popular:</span>
+            <a href="#" class="chip">EMI</a>
+            <a href="#" class="chip">SIP</a>
+            <a href="#" class="chip">Income Tax</a>
+            <a href="#" class="chip">GST</a>
+            <a href="#" class="chip">FD</a>
+          </div>
+        </div>
+
+        <!-- Live EMI widget -->
+        <div class="hero-visual reveal">
+          <div class="float-badge fb1"><span>📈</span><div><small>SIP · 10 yrs</small><b>₹23.2L</b></div></div>
+          <div class="float-badge fb2"><span>🧾</span><div><small>GST 18%</small><b>₹1,180</b></div></div>
+
+          <div class="card emi-card tilt">
+            <div class="emi-head">
+              <div>
+                <small class="muted">Live preview</small>
+                <h3>Home Loan EMI</h3>
+              </div>
+              <span class="tag">Try it</span>
+            </div>
+
+            <div class="emi-body">
+              <div class="emi-inputs">
+                <label class="range">
+                  <span>Loan amount <output id="oAmt">₹25,00,000</output></span>
+                  <input type="range" id="rAmt" min="100000" max="10000000" step="50000" value="2500000" />
+                </label>
+                <label class="range">
+                  <span>Interest rate <output id="oRate">8.5%</output></span>
+                  <input type="range" id="rRate" min="5" max="18" step="0.1" value="8.5" />
+                </label>
+                <label class="range">
+                  <span>Tenure <output id="oTen">20 yrs</output></span>
+                  <input type="range" id="rTen" min="1" max="30" step="1" value="20" />
+                </label>
+              </div>
+
+              <div class="emi-chart">
+                <svg viewBox="0 0 120 120" class="donut">
+                  <circle cx="60" cy="60" r="48" class="donut-bg" />
+                  <circle cx="60" cy="60" r="48" class="donut-principal" id="dPrincipal" />
+                  <circle cx="60" cy="60" r="48" class="donut-interest" id="dInterest" />
+                </svg>
+                <div class="donut-center">
+                  <small>Monthly EMI</small>
+                  <b id="emiVal">₹21,696</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="emi-foot">
+              <div><i class="sw sw-p"></i><small>Principal</small><b id="pVal">₹25,00,000</b></div>
+              <div><i class="sw sw-i"></i><small>Interest</small><b id="iVal">₹27,07,000</b></div>
+              <div><small>Total payable</small><b id="tVal">₹52,07,000</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marquee -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marquee"></div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats container">
+      <div class="stat reveal"><b data-count="120" data-suffix="+">0</b><span>Calculators</span></div>
+      <div class="stat reveal"><b data-count="2.4" data-suffix="M" data-decimals="1">0</b><span>Calculations / month</span></div>
+      <div class="stat reveal"><b data-count="100" data-suffix="%">0</b><span>Free, no sign-up</span></div>
+      <div class="stat reveal"><b data-count="0.3" data-suffix="s" data-decimals="1">0</b><span>Avg. result time</span></div>
+    </section>
+
+    <!-- Popular -->
+    <section class="section container" id="popular">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Most used</span>
+          <h2>Popular money calculators</h2>
+        </div>
+        <div class="tabs" role="tablist" id="popTabs">
+          <button class="tab active" data-filter="all" role="tab">All</button>
+          <button class="tab" data-filter="loans" role="tab">Loans</button>
+          <button class="tab" data-filter="invest" role="tab">Investments</button>
+          <button class="tab" data-filter="tax" role="tab">Tax</button>
+          <span class="tab-indicator" id="tabIndicator"></span>
+        </div>
+      </div>
+      <div class="calc-grid" id="popularGrid"></div>
+    </section>
+
+    <!-- Categories bento -->
+    <section class="section container" id="categories">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">Browse</span>
+          <h2>Every calculator, neatly organised</h2>
+        </div>
+        <a href="#" class="link-arrow">View all 120+ <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="bento" id="bento"></div>
+    </section>
+
+    <!-- Why -->
+    <section class="section container why">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Why Calcverse</span>
+        <h2>Numbers you can trust, minus the clutter</h2>
+      </div>
+      <div class="why-grid">
+        <div class="card why-card reveal">
+          <div class="why-icon">⚡</div>
+          <h3>Instant results</h3>
+          <p>Answers update as you type. No “calculate” buttons, no page reloads, no waiting.</p>
+        </div>
+        <div class="card why-card reveal">
+          <div class="why-icon">🇮🇳</div>
+          <h3>Built for India</h3>
+          <p>₹ formatting, lakhs &amp; crores, latest tax slabs, GST rates and RBI-linked defaults.</p>
+        </div>
+        <div class="card why-card reveal">
+          <div class="why-icon">📊</div>
+          <h3>Visual breakdowns</h3>
+          <p>Charts and year-by-year tables show exactly where every rupee goes.</p>
+        </div>
+        <div class="card why-card reveal">
+          <div class="why-icon">🔒</div>
+          <h3>Private by default</h3>
+          <p>Everything runs in your browser. Your numbers never leave your device.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="container">
+      <div class="cta reveal">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div>
+          <h2>Can’t find the calculator you need?</h2>
+          <p>Tell us what you want to calculate — we add new tools every week.</p>
+        </div>
+        <a href="#" class="btn btn-light">Request a calculator</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="#" class="logo"><span class="logo-text">Calc<b>verse</b></span></a>
+        <p class="muted">Free, fast and accurate calculators for every decision.</p>
+      </div>
+      <div><h4>Finance</h4><a href="#">EMI Calculator</a><a href="#">SIP Calculator</a><a href="#">FD Calculator</a><a href="#">PPF Calculator</a></div>
+      <div><h4>Tax</h4><a href="#">Income Tax</a><a href="#">GST Calculator</a><a href="#">HRA Exemption</a><a href="#">TDS Calculator</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+    <div class="container footer-bottom">
+      <small class="muted">© <span id="year"></span> Calcverse. Results are estimates for information only, not financial advice.</small>
+    </div>
+  </footer>
+
+  <!-- Command palette -->
+  <div class="palette" id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search calculators">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="paletteInput" placeholder="Search 120+ calculators…" autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <ul id="paletteResults" class="palette-results"></ul>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
