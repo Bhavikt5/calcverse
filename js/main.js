@@ -11,10 +11,10 @@ const CATEGORIES = {
 
 // group = tab filter on the "popular" section
 const CALCS = [
-  { n: 'EMI Calculator', d: 'Monthly instalment for any loan with full amortisation schedule.', c: 'finance', g: 'loans', i: '🏦', pop: 1, hot: 1 },
-  { n: 'Home Loan EMI', d: 'Plan your home loan with tenure, rate and prepayment options.', c: 'finance', g: 'loans', i: '🏠', pop: 1 },
-  { n: 'Personal Loan EMI', d: 'Compare personal loan offers by EMI and total interest.', c: 'finance', g: 'loans', i: '💳', pop: 1 },
-  { n: 'Car Loan EMI', d: 'Find the EMI and on-road affordability for your next car.', c: 'finance', g: 'loans', i: '🚗', pop: 1 },
+  { n: 'EMI Calculator', page: 'emi-calculator.html', d: 'Monthly instalment for any loan with full amortisation schedule.', c: 'finance', g: 'loans', i: '🏦', pop: 1, hot: 1 },
+  { n: 'Home Loan EMI', page: 'emi-calculator.html?type=home', d: 'Plan your home loan with tenure, rate and prepayment options.', c: 'finance', g: 'loans', i: '🏠', pop: 1 },
+  { n: 'Personal Loan EMI', page: 'emi-calculator.html?type=personal', d: 'Compare personal loan offers by EMI and total interest.', c: 'finance', g: 'loans', i: '💳', pop: 1 },
+  { n: 'Car Loan EMI', page: 'emi-calculator.html?type=car', d: 'Find the EMI and on-road affordability for your next car.', c: 'finance', g: 'loans', i: '🚗', pop: 1 },
   { n: 'Loan Eligibility', d: 'How much can you borrow based on salary and obligations.', c: 'finance', g: 'loans', i: '✅' },
   { n: 'Loan Prepayment', d: 'See interest saved by part-paying your loan early.', c: 'finance', g: 'loans', i: '⏩' },
   { n: 'Credit Card Interest', d: 'True cost of revolving credit and minimum payments.', c: 'finance', g: 'loans', i: '💸' },
@@ -33,7 +33,7 @@ const CALCS = [
   { n: 'Inflation Calculator', d: 'What today’s money will be worth in the future.', c: 'invest', i: '🎈' },
 
   { n: 'Income Tax Calculator', d: 'Old vs new regime tax for FY 2026-27 in one view.', c: 'tax', g: 'tax', i: '🧾', pop: 1, hot: 1 },
-  { n: 'GST Calculator', d: 'Add or remove GST at 5%, 12%, 18% or 28%.', c: 'tax', g: 'tax', i: '🏷️', pop: 1 },
+  { n: 'GST Calculator', d: 'Add or remove GST at the 5%, 18% or 40% slabs.', c: 'tax', g: 'tax', i: '🏷️', pop: 1 },
   { n: 'HRA Exemption', d: 'Tax-exempt portion of your house rent allowance.', c: 'tax', g: 'tax', i: '🏢' },
   { n: 'Salary / In-hand', d: 'Convert CTC to monthly take-home pay.', c: 'tax', g: 'tax', i: '👛', pop: 1 },
   { n: 'Gratuity Calculator', d: 'Gratuity payable on leaving or retirement.', c: 'tax', g: 'tax', i: '🎁' },
@@ -70,7 +70,8 @@ const ROTATE_WORDS = ['EMI', 'SIP returns', 'income tax', 'GST', 'FD interest', 
 const BENTO_LAYOUT = [['finance', 'big'], ['invest', ''], ['tax', ''], ['health', ''], ['maths', ''], ['convert', ''], ['time', '']];
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const urlFor = c => `#${slug(c.n)}`; // placeholder until calculator pages exist
+// Calculators with a built page link to it; the rest are placeholders for now
+const urlFor = c => c.page || `#${slug(c.n)}`;
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -107,7 +108,7 @@ const inrShort = n => n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `�
 /* ============ Rotating hero word ============ */
 (function rotator() {
   const el = $('#rotWord');
-  if (prefersReduced) return;
+  if (!el || prefersReduced) return;
   let i = 0;
   setInterval(() => {
     el.classList.add('out');
@@ -121,55 +122,176 @@ const inrShort = n => n >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `�
   }, 2400);
 })();
 
-/* ============ Live EMI widget ============ */
-(function emi() {
-  const rAmt = $('#rAmt'), rRate = $('#rRate'), rTen = $('#rTen');
+/* ============ Live widget: EMI / SIP / GST ============ */
+const GST_RATES = [5, 18, 40]; // GST slabs after the Sept 2025 rationalisation
+const yrs = v => v + (v == 1 ? ' yr' : ' yrs');
+const WIDGET = {
+  emi: {
+    title: 'Home Loan EMI', center: 'Monthly EMI', a: 'Principal', b: 'Interest', t: 'Total payable',
+    inputs: [
+      { k: 'P', label: 'Loan amount', min: 100000, max: 10000000, step: 50000, v: 2500000, f: inrShort },
+      { k: 'R', label: 'Interest rate', min: 5, max: 18, step: 0.1, v: 8.5, f: v => (+v).toFixed(1) + '%' },
+      { k: 'Y', label: 'Tenure', min: 1, max: 30, step: 1, v: 20, f: yrs },
+    ],
+    calc: ({ P, R, Y }) => {
+      const r = R / 1200, n = Y * 12;
+      const emi = P * r * (1 + r) ** n / ((1 + r) ** n - 1);
+      return { center: emi, a: P, b: emi * n - P };
+    },
+  },
+  sip: {
+    title: 'SIP Returns', center: 'Maturity value', a: 'Invested', b: 'Est. returns', t: 'Total value',
+    inputs: [
+      { k: 'M', label: 'Monthly investment', min: 500, max: 100000, step: 500, v: 10000, f: inr },
+      { k: 'R', label: 'Expected return (p.a.)', min: 1, max: 30, step: 0.5, v: 12, f: v => (+v).toFixed(1) + '%' },
+      { k: 'Y', label: 'Time period', min: 1, max: 40, step: 1, v: 10, f: yrs },
+    ],
+    calc: ({ M, R, Y }) => {
+      const i = R / 1200, n = Y * 12;
+      const fv = M * (((1 + i) ** n - 1) / i) * (1 + i);
+      return { center: fv, a: M * n, b: fv - M * n };
+    },
+  },
+  gst: {
+    title: 'GST Calculator', center: 'GST amount', a: 'Net amount', b: 'GST', t: 'Total (incl. GST)',
+    inputs: [
+      { k: 'A', label: 'Amount (excl. GST)', min: 100, max: 1000000, step: 100, v: 10000, f: inr },
+      { k: 'S', label: 'GST slab', min: 0, max: GST_RATES.length - 1, step: 1, v: 1, f: v => GST_RATES[v] + '%' },
+    ],
+    calc: ({ A, S }) => { const g = A * GST_RATES[S] / 100; return { center: g, a: A, b: g }; },
+  },
+};
+
+(function widget() {
+  if (!$('#wInputs')) return;
   const C = 2 * Math.PI * 48;
   const dP = $('#dPrincipal'), dI = $('#dInterest');
+  const box = $('#wInputs'), foot = $('#wFoot'), tabs = $$('#wTabs .seg-btn'), ind = $('#wInd');
+  const state = {}; // remembers slider values per mode
   const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
-  let last = 0;
+  let mode = 'emi', last = 0;
 
-  function update() {
-    const P = +rAmt.value, rate = +rRate.value, yrs = +rTen.value;
-    const r = rate / 12 / 100, n = yrs * 12;
-    const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
-    const total = emi * n, interest = total - P;
-
-    $('#oAmt').textContent = inrShort(P);
-    $('#oRate').textContent = rate.toFixed(1) + '%';
-    $('#oTen').textContent = yrs + (yrs === 1 ? ' yr' : ' yrs');
-    $('#pVal').textContent = inrShort(P);
-    $('#iVal').textContent = inrShort(interest);
-    $('#tVal').textContent = inrShort(total);
-    animateNumber($('#emiVal'), last, emi);
-    last = emi;
-
-    const gap = 4; // visual gap between segments
-    const pLen = Math.max(0, (P / total) * C - gap), iLen = Math.max(0, (interest / total) * C - gap);
-    dP.style.strokeDasharray = `${pLen} ${C}`;
-    dI.style.strokeDasharray = `${iLen} ${C}`;
-    dI.style.strokeDashoffset = -((P / total) * C);
-    [rAmt, rRate, rTen].forEach(fill);
+  function build() {
+    const cfg = WIDGET[mode];
+    state[mode] = state[mode] || Object.fromEntries(cfg.inputs.map(i => [i.k, i.v]));
+    box.innerHTML = cfg.inputs.map(i => `
+      <label class="range">
+        <span>${i.label} <output data-o="${i.k}"></output></span>
+        <input type="range" data-k="${i.k}" min="${i.min}" max="${i.max}" step="${i.step}" value="${state[mode][i.k]}" />
+      </label>`).join('');
+    $$('input', box).forEach(r => r.addEventListener('input', () => { state[mode][r.dataset.k] = +r.value; update(); }));
+    $('#wTitle').textContent = cfg.title;
+    $('#cLabel').textContent = cfg.center;
+    $('#aLabel').textContent = cfg.a; $('#bLabel').textContent = cfg.b; $('#tLabel').textContent = cfg.t;
+    update();
   }
 
-  [rAmt, rRate, rTen].forEach(r => r.addEventListener('input', update));
-  update();
+  function update() {
+    const cfg = WIDGET[mode], vals = state[mode];
+    cfg.inputs.forEach(i => { $(`[data-o="${i.k}"]`, box).textContent = i.f(vals[i.k]); });
+    $$('input', box).forEach(fill);
+    const { center, a, b } = cfg.calc(vals), total = a + b;
+    $('#pVal').textContent = inrShort(a);
+    $('#iVal').textContent = inrShort(b);
+    $('#tVal').textContent = inrShort(total);
+    animateNumber($('#emiVal'), last, center);
+    last = center;
+    const gap = 4;
+    dP.style.strokeDasharray = `${Math.max(0, (a / total) * C - gap)} ${C}`;
+    dI.style.strokeDasharray = `${Math.max(0, (b / total) * C - gap)} ${C}`;
+    dI.style.strokeDashoffset = -((a / total) * C);
+  }
+
+  const moveInd = t => { ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft - 3}px)`; };
+  tabs.forEach(t => t.addEventListener('click', () => {
+    if (t.dataset.mode === mode) return;
+    tabs.forEach(x => x.classList.toggle('active', x === t));
+    moveInd(t);
+    mode = t.dataset.mode;
+    [box, foot].forEach(el => el.classList.add('swapping'));
+    setTimeout(() => { build(); [box, foot].forEach(el => el.classList.remove('swapping')); }, prefersReduced ? 0 : 220);
+  }));
+  const initInd = () => moveInd($('#wTabs .seg-btn.active'));
+  initInd(); addEventListener('resize', initInd);
+  document.fonts && document.fonts.ready.then(initInd);
+  build();
 })();
 
-function animateNumber(el, from, to, dur = 500) {
-  if (prefersReduced || !from) { el.textContent = inr(to); return; }
+function animateNumber(el, from, to, dur = 600) {
+  const fmt = v => v >= 1e7 ? inrShort(v) : inr(v);
+  if (prefersReduced || !from) { el.textContent = fmt(to); return; }
   const start = performance.now();
   cancelAnimationFrame(el._raf);
   const step = t => {
     const p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = inr(from + (to - from) * e);
+    el.textContent = fmt(from + (to - from) * e);
     if (p < 1) el._raf = requestAnimationFrame(step);
   };
   el._raf = requestAnimationFrame(step);
 }
 
+/* ============ Headline entrance ============ */
+requestAnimationFrame(() => setTimeout(() => $('.split')?.classList.add('in'), 80));
+
+/* ============ Floating maths symbols (parallax) ============ */
+(function symbols() {
+  const wrap = $('#symbols');
+  if (!wrap) return;
+  const glyphs = ['+', '−', '×', '÷', '%', '₹', '=', '√', 'π', '∑', '²', '%', '₹', '+'];
+  wrap.innerHTML = glyphs.map((g, i) => {
+    const depth = (0.3 + Math.random() * 0.9).toFixed(2);
+    const size = Math.round(18 + depth * 34);
+    return `<span data-depth="${depth}" style="left:${(i * 7.3 + Math.random() * 5) % 96}%; top:${8 + Math.random() * 78}%; font-size:${size}px; --dur:${(10 + Math.random() * 10).toFixed(1)}s; --delay:${(-Math.random() * 10).toFixed(1)}s; --rot:${Math.round(Math.random() * 60 - 30)}deg"><i>${g}</i></span>`;
+  }).join('');
+  if (prefersReduced || matchMedia('(hover: none)').matches) return;
+  const items = $$('span', wrap), hero = $('#hero'), glow = $('.hero-glow');
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf;
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
+    glow.style.setProperty('--hx', `${e.clientX - r.left}px`);
+    glow.style.setProperty('--hy', `${e.clientY - r.top}px`);
+    glow.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(loop);
+  });
+  hero.addEventListener('pointerleave', () => { tx = ty = 0; glow.classList.remove('on'); });
+  function loop() {
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08; // eased follow
+    items.forEach(s => { const d = s.dataset.depth; s.style.transform = `translate(${-cx * 60 * d}px, ${-cy * 60 * d}px)`; });
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : null;
+  }
+})();
+
+/* ============ Scroll progress ============ */
+(function progress() {
+  const bar = $('#progress');
+  let ticking = false;
+  const set = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(set); } }, { passive: true });
+  set();
+})();
+
+/* ============ Magnetic buttons ============ */
+(function magnetic() {
+  if (prefersReduced || matchMedia('(hover: none)').matches) return;
+  $$('.chip, .btn, .icon-btn').forEach(el => {
+    const strength = el.classList.contains('btn') ? 0.25 : 0.35;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+      el.style.translate = `${x * strength}px ${y * strength}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+})();
+
 /* ============ Marquee ============ */
 (function marquee() {
+  if (!$('#marquee')) return;
   const names = CALCS.map(c => c.n.replace(' Calculator', ''));
   const html = names.map(n => `<span>${n}</span>`).join('');
   $('#marquee').innerHTML = html + html; // duplicated for seamless loop
@@ -178,6 +300,7 @@ function animateNumber(el, from, to, dur = 500) {
 /* ============ Popular grid + tabs ============ */
 (function popular() {
   const grid = $('#popularGrid');
+  if (!grid) return;
   const list = CALCS.filter(c => c.pop || c.g);
   grid.innerHTML = list.map((c, idx) => {
     const cat = CATEGORIES[c.c];
@@ -217,6 +340,7 @@ function animateNumber(el, from, to, dur = 500) {
 
 /* ============ Bento categories ============ */
 (function bento() {
+  if (!$('#bento')) return;
   $('#bento').innerHTML = BENTO_LAYOUT.map(([key, size], idx) => {
     const cat = CATEGORIES[key];
     const items = CALCS.filter(c => c.c === key);
@@ -247,6 +371,7 @@ function animateNumber(el, from, to, dur = 500) {
     card.style.setProperty('--my', `${e.clientY - r.top}px`);
   });
   const tilt = $('.tilt');
+  if (!tilt) return;
   const wrap = tilt.parentElement;
   wrap.addEventListener('pointermove', e => {
     const r = wrap.getBoundingClientRect();
@@ -327,7 +452,7 @@ function bindSearch(input, list, { onPick, alwaysOpen } = {}) {
   };
   const item = q => (c, i) => `<li class="result" role="option" data-i="${i}" aria-selected="false"><span class="ic">${c.i}</span><div><b>${highlight(c.n, q)}</b><small>${CATEGORIES[c.c].name}</small></div></li>`;
   const mark = () => $$('.result', list).forEach((li, i) => li.setAttribute('aria-selected', i === active));
-  const pick = i => { const c = results[i]; if (c) { location.hash = urlFor(c); onPick && onPick(c); } };
+  const pick = i => { const c = results[i]; if (c) { onPick && onPick(c); location.href = urlFor(c); } };
 
   input.addEventListener('input', render);
   input.addEventListener('focus', render);
@@ -342,6 +467,7 @@ function bindSearch(input, list, { onPick, alwaysOpen } = {}) {
 
 (function heroSearch() {
   const input = $('#searchInput'), list = $('#searchResults');
+  if (!input) return;
   bindSearch(input, list, { onPick: () => { list.classList.remove('show'); input.blur(); } });
   input.addEventListener('blur', () => setTimeout(() => list.classList.remove('show'), 120));
   // Typing placeholder animation
@@ -369,12 +495,12 @@ function bindSearch(input, list, { onPick, alwaysOpen } = {}) {
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? open() : close(); }
     else if (e.key === 'Escape' && !pal.hidden) close();
-    else if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $('#searchInput').focus(); }
+    else if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); const si = $('#searchInput'); si ? si.focus() : open(); }
   });
 })();
 
 /* Chips & nav links → filter / search shortcut */
-$$('.chip').forEach(ch => ch.addEventListener('click', e => {
+$$('.chips .chip').forEach(ch => ch.addEventListener('click', e => {
   e.preventDefault();
   const input = $('#searchInput');
   input.value = ch.textContent; input.focus(); input.dispatchEvent(new Event('input'));

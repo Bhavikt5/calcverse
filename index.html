@@ -21,6 +21,8 @@
     <div class="grid-lines"></div>
   </div>
 
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
   <!-- Header -->
   <header class="nav" id="nav">
     <div class="container nav-inner">
@@ -62,14 +64,16 @@
 
   <main>
     <!-- Hero -->
-    <section class="hero">
+    <section class="hero" id="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="symbols" id="symbols" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <span class="pill reveal"><span class="dot"></span> 120+ free calculators · no sign-up</span>
-          <h1 class="reveal">
-            Calculate your
-            <span class="rotator" aria-live="polite"><span class="rot-word" id="rotWord">EMI</span></span>
-            in seconds.
+          <h1 class="split" id="heroTitle">
+            <span class="line"><span class="line-in">Calculate your</span></span>
+            <span class="line"><span class="line-in"><span class="rotator" aria-live="polite"><span class="rot-word" id="rotWord">EMI</span></span></span></span>
+            <span class="line"><span class="line-in">in seconds<span class="blink">.</span></span></span>
           </h1>
           <p class="lead reveal">Accurate, beautifully simple calculators for loans, investments, tax and everyday maths — built for India, free forever.</p>
 
@@ -98,27 +102,19 @@
           <div class="card emi-card tilt">
             <div class="emi-head">
               <div>
-                <small class="muted">Live preview</small>
-                <h3>Home Loan EMI</h3>
+                <small class="muted"><span class="live-dot"></span> Live preview</small>
+                <h3 id="wTitle">Home Loan EMI</h3>
               </div>
-              <span class="tag">Try it</span>
+              <div class="seg" role="tablist" id="wTabs" aria-label="Choose calculator">
+                <button class="seg-btn active" data-mode="emi" role="tab">EMI</button>
+                <button class="seg-btn" data-mode="sip" role="tab">SIP</button>
+                <button class="seg-btn" data-mode="gst" role="tab">GST</button>
+                <span class="seg-ind" id="wInd"></span>
+              </div>
             </div>
 
             <div class="emi-body">
-              <div class="emi-inputs">
-                <label class="range">
-                  <span>Loan amount <output id="oAmt">₹25,00,000</output></span>
-                  <input type="range" id="rAmt" min="100000" max="10000000" step="50000" value="2500000" />
-                </label>
-                <label class="range">
-                  <span>Interest rate <output id="oRate">8.5%</output></span>
-                  <input type="range" id="rRate" min="5" max="18" step="0.1" value="8.5" />
-                </label>
-                <label class="range">
-                  <span>Tenure <output id="oTen">20 yrs</output></span>
-                  <input type="range" id="rTen" min="1" max="30" step="1" value="20" />
-                </label>
-              </div>
+              <div class="emi-inputs swap" id="wInputs"></div>
 
               <div class="emi-chart">
                 <svg viewBox="0 0 120 120" class="donut">
@@ -127,16 +123,16 @@
                   <circle cx="60" cy="60" r="48" class="donut-interest" id="dInterest" />
                 </svg>
                 <div class="donut-center">
-                  <small>Monthly EMI</small>
-                  <b id="emiVal">₹21,696</b>
+                  <small id="cLabel">Monthly EMI</small>
+                  <b id="emiVal">₹0</b>
                 </div>
               </div>
             </div>
 
-            <div class="emi-foot">
-              <div><i class="sw sw-p"></i><small>Principal</small><b id="pVal">₹25,00,000</b></div>
-              <div><i class="sw sw-i"></i><small>Interest</small><b id="iVal">₹27,07,000</b></div>
-              <div><small>Total payable</small><b id="tVal">₹52,07,000</b></div>
+            <div class="emi-foot swap" id="wFoot">
+              <div><i class="sw sw-p"></i><small id="aLabel">Principal</small><b id="pVal">–</b></div>
+              <div><i class="sw sw-i"></i><small id="bLabel">Interest</small><b id="iVal">–</b></div>
+              <div><small id="tLabel">Total payable</small><b id="tVal">–</b></div>
             </div>
           </div>
         </div>
